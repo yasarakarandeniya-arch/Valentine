@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Be My Valentine? 💘</title>
+  <style>
+    :root{
+      --bg1:#fff1f5;
+      --bg2:#ffe4e6;
+      --card:#ffffffcc;
+      --text:#1f2937;
+      --accent:#fb7185;
+      --accent2:#f43f5e;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: radial-gradient(1200px 600px at 20% 10%, var(--bg2), transparent 60%),
+                  radial-gradient(900px 500px at 80% 30%, #ffd1dc, transparent 55%),
+                  linear-gradient(135deg, var(--bg1), #fff);
+      overflow:hidden;
+      padding:24px;
+    }
+    .hearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.25;
+    }
+    .heart{
+      position:absolute;
+      width:14px;height:14px;
+      background:var(--accent);
+      transform: rotate(45deg);
+      animation: floatUp linear infinite;
+    }
+    .heart:before,.heart:after{
+      content:"";
+      position:absolute;
+      width:14px;height:14px;
+      background:var(--accent);
+      border-radius:50%;
+    }
+    .heart:before{left:-7px;top:0}
+    .heart:after{left:0;top:-7px}
+    @keyframes floatUp{
+      from{ transform:translateY(110vh) rotate(45deg); }
+      to{ transform:translateY(-20vh) rotate(45deg); }
+    }
+
+    .card{
+      width:min(720px, 100%);
+      background:var(--card);
+      border:1px solid #ffffff;
+      backdrop-filter: blur(10px);
+      border-radius:24px;
+      padding:28px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.08);
+      position:relative;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 14px;
+      border-radius:999px;
+      background:#fff;
+      border:1px solid #ffe4e6;
+      font-weight:600;
+    }
+    h1{
+      margin:16px 0 8px;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height:1.1;
+    }
+    p{
+      margin:10px 0;
+      font-size: clamp(16px, 2vw, 18px);
+      line-height:1.6;
+      color:#374151;
+    }
+    .grid{
+      display:grid;
+      gap:14px;
+      margin-top:16px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .tile{
+      background:#fff;
+      border:1px solid #ffe4e6;
+      border-radius:18px;
+      padding:14px;
+      min-height:86px;
+    }
+    .tile b{display:block;margin-bottom:6px}
+    .actions{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:18px;
+    }
+    button{
+      border:0;
+      cursor:pointer;
+      padding:12px 16px;
+      border-radius:14px;
+      font-weight:700;
+      font-size:16px;
+    }
+    .yes{
+      background:linear-gradient(135deg, var(--accent), var(--accent2));
+      color:white;
+    }
+    .no{
+      background:#fff;
+      border:1px solid #fecdd3;
+      color:#9f1239;
+      position:relative;
+    }
+    .note{
+      margin-top:14px;
+      font-size:14px;
+      color:#6b7280;
+    }
+    .result{
+      margin-top:18px;
+      padding:14px;
+      border-radius:16px;
+      background:#fff;
+      border:1px dashed #fda4af;
+      display:none;
+    }
+    .result.show{display:block}
+    canvas{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+    }
+    @media (max-width: 700px){
+      .grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="hearts" id="hearts"></div>
+  <canvas id="confetti"></canvas>
+
+  <main class="card">
+    <div class="badge">💌 A little message for you</div>
+
+    <h1>Will you be my Valentine? 💘</h1>
+
+    <p id="intro">
+      Hey <span id="hisName">Vishwa</span>… I made this just for you.
+      Even though we’re miles apart, you’re always close to my heart.
+      I know I was a bit rude recently, and I’m truly sorry.
+      Thank you for being patient with me, loving me, and choosing me every day.
+    </p>
+
+    <div class="grid">
+      <div class="tile"><b>✨ Reason #1</b><span id="r1"></span></div>
+      <div class="tile"><b>🥹 Reason #2</b><span id="r2"></span></div>
+      <div class="tile"><b>😂 Reason #3</b><span id="r3"></span></div>
+    </div>
+
+    <div class="actions">
+      <button class="yes" id="yesBtn">Yes 💘</button>
+      <button class="no" id="noBtn">No 🙈</button>
+    </div>
+
+    <div class="result" id="result">
+      <h2>YAY!!! 🥰</h2>
+      <p id="resultText"></p>
+      <p class="note" id="dateNote"></p>
+    </div>
+
+    <p class="note">Made with love by Yasara 🤍</p>
+  </main>
+
+  <script>
+    const settings = {
+      hisName: "Vishwa",
+      reason1: "Even from far away, you make me feel safe and loved.",
+      reason2: "You never give up on me, even when I mess up.",
+      reason3: "You make distance feel smaller just by being you.",
+      yesMessage: "I’m the luckiest girl because I have you. Thank you for everything, my love 💞",
+      psNote: "Love always, Yasara 🤍"
+    };
+
+    document.getElementById("hisName").textContent = settings.hisName;
+    document.getElementById("r1").textContent = settings.reason1;
+    document.getElementById("r2").textContent = settings.reason2;
+    document.getElementById("r3").textContent = settings.reason3;
+    document.getElementById("resultText").textContent = settings.yesMessage;
+    document.getElementById("dateNote").textContent = settings.psNote;
+
+    const heartsWrap = document.getElementById("hearts");
+    for(let i=0;i<22;i++){
+      const h=document.createElement("div");
+      h.className="heart";
+      h.style.left=Math.random()*100+"vw";
+      h.style.animationDuration=(7+Math.random()*8)+"s";
+      h.style.animationDelay=(-Math.random()*10)+"s";
+      heartsWrap.appendChild(h);
+    }
+
+    const yesBtn=document.getElementById("yesBtn");
+    const noBtn=document.getElementById("noBtn");
+    const result=document.getElementById("result");
+
+    yesBtn.onclick=()=>result.classList.add("show");
+
+    function moveNo(){
+      noBtn.style.position="absolute";
+      noBtn.style.left=Math.random()*60+"%";
+      noBtn.style.top=Math.random()*60+"%";
+    }
+    noBtn.onmouseenter=moveNo;
+    noBtn.onclick=moveNo;
+  </script>
+</body>
+</html>
